@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Campus Event Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        main {
+            padding: 20px;
+        }
+        h2 {
+            color: #333;
+        }
+        .card {
+            background-color: white;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        button {
+            padding: 8px 12px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Campus Event Management Dashboard</h1>
+    </header>
+    <main>
+        <section class="card">
+            <h2>Events</h2>
+            <table id="events-table">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>College ID</th>
+                </tr>
+                <!-- Dynamic rows will be added here -->
+            </table>
+            <button onclick="loadEvents()">Refresh Events</button>
+        </section>
+
+        <section class="card">
+            <h2>Top Students</h2>
+            <table id="top-students-table">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Events Attended</th>
+                </tr>
+                <!-- Dynamic rows will be added here -->
+            </table>
+            <button onclick="loadTopStudents()">Refresh Report</button>
+        </section>
+    </main>
+
+    <script>
+        async function loadEvents() {
+            const res = await fetch('/events');
+            const events = await res.json();
+            const table = document.getElementById('events-table');
+            table.innerHTML = `
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>College ID</th>
+                </tr>
+            `;
+            events.forEach(e => {
+                const row = table.insertRow();
+                row.insertCell(0).innerText = e.id;
+                row.insertCell(1).innerText = e.name;
+                row.insertCell(2).innerText = e.event_type;
+                row.insertCell(3).innerText = e.date;
+                row.insertCell(4).innerText = e.college_id;
+            });
+        }
+
+        async function loadTopStudents() {
+            const res = await fetch('/reports/top-students');
+            const students = await res.json();
+            const table = document.getElementById('top-students-table');
+            table.innerHTML = `
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Events Attended</th>
+                </tr>
+            `;
+            students.forEach(s => {
+                const row = table.insertRow();
+                row.insertCell(0).innerText = s.student_id;
+                row.insertCell(1).innerText = s.student_name;
+                row.insertCell(2).innerText = s.total_attended;
+            });
+        }
+
+        // Load data on page load
+        window.onload = () => {
+            loadEvents();
+            loadTopStudents();
+        };
+    </script>
+</body>
+</html>
